@@ -1,5 +1,4 @@
 import os
-import asyncio
 from typing import Optional
 from contextlib import AsyncExitStack
 from anthropic import Anthropic
@@ -8,7 +7,6 @@ from mcp.client.stdio import stdio_client
 from dotenv import load_dotenv
 
 load_dotenv()  # load environment variables from .env
-
 
 
 class MCPClient:
@@ -22,7 +20,7 @@ class MCPClient:
         # tell client how to start server by defining server params
         server_params = StdioServerParameters(
             command="uv",
-            args=["run", "mcp/server.py"],
+            args=["run", "mcp_connect/server.py"],
             env={"OPENWEATHER_API_KEY": os.getenv("OPENWEATHER_API_KEY")},
         )
 
@@ -34,16 +32,15 @@ class MCPClient:
                 
                 # initialize connection
                 await self.session.initialize()
-                
+                print("MCP client connected!")
+
                 # list available tools
+                print("Getting all available tools...")
                 resp_list_tools = await self.session.list_tools()
-                print("Tools: ", resp_list_tools.tools)
 
-
-async def main():
-    mcp_client = MCPClient()
-    await mcp_client.connect()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+                available_tools = [{
+                    "name": tool.name,
+                    "description": tool.description,
+                    "input_schema": tool.inputSchema
+                } for tool in resp_list_tools.tools]
+                print("Available tools: ", available_tools)
