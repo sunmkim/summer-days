@@ -6,7 +6,6 @@ from anthropic import Anthropic
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from dotenv import load_dotenv
-from constants import MODEL_NAME
 
 load_dotenv()  # load environment variables from .env
 

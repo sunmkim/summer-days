@@ -1,20 +1,16 @@
 import os
 import requests
 import httpx
-from dotenv import load_dotenv
 from typing import Optional, Tuple
 from mcp.server.fastmcp import FastMCP
-from constants import BASE_OPENWEATHER_URL, OPENWEATHER_ONE_CALL, OPENWEATHER_GEOCODE
-load_dotenv()
+from constants import BASE_OPENWEATHER_URL, OPENWEATHER_GEOCODE
 
-
-api_key = os.getenv("OPENWEATHER_API_KEY")
                     
 mcp = FastMCP("summer_climate")
 
 def geocode(city: str, country: str, state: Optional[str] = None) -> Tuple[float, float]:
     state = state + ',' if state else ''
-    url = f"{BASE_OPENWEATHER_URL}/{OPENWEATHER_GEOCODE}/direct?q={city},{state}{country}&appid={api_key}"
+    url = f"{BASE_OPENWEATHER_URL}/{OPENWEATHER_GEOCODE}/direct?q={city},{state}{country}&appid={os.getenv("OPENWEATHER_API_KEY")}"
     r = requests.get(url).json()
     return r[0]['lat'], r[0]['lon']
 
@@ -22,7 +18,7 @@ def geocode(city: str, country: str, state: Optional[str] = None) -> Tuple[float
 @mcp.tool()
 async def get_aqi(city: str, country: str, state: Optional[str] = None) -> Tuple[str, float]:
     lat, long = geocode(city, country, state)
-    url = f"http://api.openweathermap.org/data/2.5/air_pollution?lat={lat}&lon={long}&appid={api_key}"
+    url = f"http://api.openweathermap.org/data/2.5/air_pollution?lat={lat}&lon={long}&appid={os.getenv("OPENWEATHER_API_KEY")}"
     response = requests.get(url).json()
     index_mapping = {
         1: "Good",
