@@ -4,11 +4,9 @@ import httpx
 from dotenv import load_dotenv
 from typing import Optional, Tuple
 from mcp.server.fastmcp import FastMCP
+from constants import BASE_OPENWEATHER_URL, OPENWEATHER_ONE_CALL, OPENWEATHER_GEOCODE
 load_dotenv()
 
-BASE_OPENWEATHER_URL = "http://api.openweathermap.org"
-OPENWEATHER_ONE_CALL = "data/3.0/onecall"
-OPENWEATHER_GEOCODE = "geo/1.0"
 
 api_key = os.getenv("OPENWEATHER_API_KEY")
                     
