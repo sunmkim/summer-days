@@ -30,13 +30,13 @@ class MCPClient():
         # initialize connection
         await self.mcp_session.initialize()
         
-    async def cleanup(self):
-        """ Clean up resources """
-        await self.exit_stack.aclose()
-
     async def get_tools(self):
         """ Fetch list of all tools available from MCP server """
         # list available tools
         print("Getting all available tools...")
         available_tools = await load_mcp_tools(self.mcp_session)
         return available_tools
+    
+    async def cleanup(self):
+        """ Clean up resources """
+        await self.exit_stack.aclose()
