@@ -7,6 +7,7 @@ from constants import BASE_OPENWEATHER_URL
 mcp = FastMCP("summer_climate")
 
 def geocode(city: str, country: str, state: Optional[str] = None) -> Tuple[float, float]:
+    """Convert a location into its latitute and longitude"""
     state = state + ',' if state else ''
     url = f"{BASE_OPENWEATHER_URL}/geo/1.0/direct?q={city},{state}{country}&appid={os.getenv('OPENWEATHER_API_KEY')}"
     r = requests.get(url).json()
