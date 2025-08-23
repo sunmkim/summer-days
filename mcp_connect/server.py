@@ -1,24 +1,29 @@
 import os
 import requests
-import httpx
 from typing import Optional, Tuple
 from mcp.server.fastmcp import FastMCP
-from constants import BASE_OPENWEATHER_URL, OPENWEATHER_GEOCODE
-
+from constants import BASE_OPENWEATHER_URL
                     
 mcp = FastMCP("summer_climate")
 
 def geocode(city: str, country: str, state: Optional[str] = None) -> Tuple[float, float]:
     state = state + ',' if state else ''
-    url = f"{BASE_OPENWEATHER_URL}/{OPENWEATHER_GEOCODE}/direct?q={city},{state}{country}&appid={os.getenv("OPENWEATHER_API_KEY")}"
+    url = f"{BASE_OPENWEATHER_URL}/geo/1.0/direct?q={city},{state}{country}&appid={os.getenv('OPENWEATHER_API_KEY')}"
     r = requests.get(url).json()
     return r[0]['lat'], r[0]['lon']
 
 
 @mcp.tool()
-async def get_aqi(city: str, country: str, state: Optional[str] = None) -> Tuple[str, float]:
+def get_aqi(city: str, country: str, state: Optional[str] = None) -> Tuple[str, float]:
+    """Get air quality index for a given location.
+
+    Args:
+        city: city name of the location
+        country: country of the location
+        state: (optional) state of the location, if in US
+    """
     lat, long = geocode(city, country, state)
-    url = f"http://api.openweathermap.org/data/2.5/air_pollution?lat={lat}&lon={long}&appid={os.getenv("OPENWEATHER_API_KEY")}"
+    url = f"{BASE_OPENWEATHER_URL}/data/2.5/air_pollution?lat={lat}&lon={long}&appid={os.getenv('OPENWEATHER_API_KEY')}"
     response = requests.get(url).json()
     index_mapping = {
         1: "Good",
@@ -32,6 +37,29 @@ async def get_aqi(city: str, country: str, state: Optional[str] = None) -> Tuple
     pm2_5 = air_pollution['components']['pm2_5']
     return index_mapping[aqi], pm2_5
 
+
+@mcp.tool()
+def get_current_weather(city: str, country: str, state: Optional[str] = None) -> dict:
+    """Get weather information for a given location.
+
+    Args:
+        city: city name of the location
+        country: country of the location
+        state: (optional) state of the location, if in US
+    Returns:
+        dict: (temperature: float, humidity: int, uv_index: int, alerts: list[str])
+    """
+    lat, long = geocode(city, country, state)
+    url = f"{BASE_OPENWEATHER_URL}/data/3.0/onecall?lat={lat}&lon={long}&appid={os.getenv('OPENWEATHER_API_KEY')}"
+    response = requests.get(url).json()
+
+    alerts = [alert['description'] for alert in response['alerts']] if 'alerts' in response else []
+    return {
+        'temperature': response['current']['temp'],
+        'humidity': response['current']['humidity'], 
+        'uv_index': response['current']['uvi'], 
+        'alerts': alerts
+    }
 
 if __name__ == '__main__':
     mcp.run(transport='stdio')
