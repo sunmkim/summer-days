@@ -60,7 +60,12 @@ async def main():
 
     # invoke agent
     air_quality_response = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": "Given the current weather and air quality in Lahore, Pakistan right now, should I take a walk outside?"}]}
+        {
+            "messages": [{
+                "role": "user", 
+                "content": "Given the current weather and air quality in Cambridge, MA, US right now, should I go running outside?"
+            }]
+        }
     )
     
     for m in air_quality_response['messages']:
