@@ -1,6 +1,6 @@
 import os
 import requests
-from typing import Optional, Tuple
+from typing import Optional, Tuple, List, Dict, Union
 from mcp.server.fastmcp import FastMCP
 from constants import BASE_OPENWEATHER_URL
                     
@@ -39,7 +39,7 @@ def get_aqi(city: str, country: str, state: Optional[str] = None) -> Tuple[str, 
 
 
 @mcp.tool()
-def get_current_weather(city: str, country: str, state: Optional[str] = None) -> dict:
+def get_current_weather(city: str, country: str, state: Optional[str] = None) -> Dict[str, Union[float, int, List[str]]]:
     """Get weather information for a given location.
 
     Args:
