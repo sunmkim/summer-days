@@ -14,7 +14,7 @@ async def main():
 
     # create ReAct agent with MCP server tools
     agent = create_react_agent(
-        "anthropic:claude-3-7-sonnet-latest",
+        "anthropic:claude-sonnet-4-20250514",
         tools
     )
 
